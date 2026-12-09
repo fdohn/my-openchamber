@@ -18,13 +18,12 @@ RUN mkdir -p /home/openchamber/.local/bin \
     && rm -rf /tmp/gh.tgz /tmp/gh_*_linux_amd64 \
     && chown -R openchamber:openchamber /home/openchamber/.local
 
-# 2. Zurück zu openchamber-User wechseln, BEVOR OpenCode installiert wird!
+# 2. Zurück zum openchamber-User wechseln
 USER openchamber
 
-# 3. OpenCode CLI direkt im Home-Verzeichnis von openchamber installieren (mit --trust für das Binary)
-RUN bun remove -g opencode-ai || true \
-    && bun add -g --trust @opencode/cli@latest \
+# 3. OpenCode CLI (opencode-ai) auf die neueste Version bringen + Symlink auf den tatsächlichen Pfad setzen
+RUN bun add -g --trust opencode-ai@latest \
     && mkdir -p /home/openchamber/.opencode/bin \
-    && ln -sf /home/openchamber/.bun/bin/opencode /home/openchamber/.opencode/bin/opencode
+    && ln -sf "$(which opencode)" /home/openchamber/.opencode/bin/opencode
 
 ENV PATH=/home/openchamber/.bun/bin:/home/openchamber/.local/bin:$PATH
